@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-untranslated-copy -- Personal AA Code section controls retain Russian labels independently of the upstream UI language. */
 import {
   closestCenter,
   DndContext,
