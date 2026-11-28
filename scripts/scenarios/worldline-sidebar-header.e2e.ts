@@ -18,12 +18,14 @@ test(
     const artwork = browser.locator(".aa-worldline-art");
     await expect(artwork).toBeVisible();
     await expect(artwork).toHaveText("");
-    const portraitWidth = await browser.evaluate(async () => {
+    const portrait = await browser.evaluate(async () => {
       const image = document.querySelector<HTMLImageElement>(".aa-worldline-portrait");
-      await image?.decode();
-      return image?.naturalWidth ?? 0;
+      if (!image) throw new Error("Sidebar portrait is missing");
+      await image.decode();
+      return { width: image.naturalWidth, rendering: getComputedStyle(image).imageRendering };
     });
-    expect(portraitWidth).toBeGreaterThan(0);
+    expect(portrait.width).toBeGreaterThan(0);
+    expect(portrait.rendering).toBe("pixelated");
     const portraitIsZoomed = () =>
       browser.evaluate(() => {
         const portrait = document.querySelector(".aa-worldline-portrait");

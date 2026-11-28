@@ -18,9 +18,10 @@
   height: calc(var(--aa-worldline-depth) + 1.25rem);
   object-fit: cover;
   object-position: 67% 36%;
+  image-rendering: pixelated;
   mask-image:
     linear-gradient(to bottom, transparent, black 27%),
-    linear-gradient(to right, transparent, black 28%);
+    linear-gradient(to right, transparent, black 12%);
   mask-composite: intersect;
 }
 
