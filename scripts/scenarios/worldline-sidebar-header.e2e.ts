@@ -4,7 +4,7 @@ import { expect } from "e2e";
 import { test, WEB } from "./t3.ts";
 
 test(
-  "The worldline artwork follows motion preferences and keeps sidebar search usable",
+  "The sidebar portrait stays free of captions and respects reduced motion",
   WEB,
   async ({ app, browser, screen, t3 }) => {
     await browser.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
@@ -15,28 +15,27 @@ test(
     });
     await t3.open(thread);
     const header = browser.locator("[data-aa-worldline]");
-    await expect(header).toBeVisible();
+    const artwork = browser.locator(".aa-worldline-art");
+    await expect(artwork).toBeVisible();
+    await expect(artwork).toHaveText("");
     const portraitWidth = await browser.evaluate(async () => {
       const image = document.querySelector<HTMLImageElement>(".aa-worldline-portrait");
       await image?.decode();
       return image?.naturalWidth ?? 0;
     });
     expect(portraitWidth).toBeGreaterThan(0);
-    const digits = () =>
-      browser.evaluate(() =>
-        Array.from(document.querySelectorAll(".aa-worldline-wire"))
-          .filter((wire) => getComputedStyle(wire).opacity === "1")
-          .map((wire) => wire.textContent)
-          .join(""),
-      );
-    await expect.poll(digits).toBe("1048596");
+    const portraitIsZoomed = () =>
+      browser.evaluate(() => {
+        const portrait = document.querySelector(".aa-worldline-portrait");
+        return portrait !== null && getComputedStyle(portrait).transform !== "none";
+      });
     await app.screenshot("steins-gate-dark");
     await header.hover();
-    await expect.poll(digits).toBe("0571024");
-    await app.screenshot("steins-gate-alpha");
+    await expect.poll(portraitIsZoomed).toBe(true);
+    await expect(artwork).toHaveText("");
 
     await browser.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-    await expect.poll(digits).toBe("1048596");
+    await expect.poll(portraitIsZoomed).toBe(false);
     await app.screenshot("steins-gate-light");
     const search = screen.getByRole("combobox", "Search threads");
     await search.fill("notebook");
@@ -44,7 +43,6 @@ test(
       "Review notebook",
     );
     await browser.setViewport({ width: 1024, height: 400 });
-    await expect(browser.locator(".aa-worldline-instrument")).toBeHidden();
     await expect(search).toBeVisible();
   },
 );
