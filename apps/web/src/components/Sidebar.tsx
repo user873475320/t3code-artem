@@ -3279,7 +3279,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         ref={sidebarContentRef}
         className="min-h-full"
         fixedHeader={
-          <SidebarGroup className="z-[1]">
+          <SidebarGroup data-aa-chat-tools="" className="z-[1]">
             <SidebarThreadHeader
               hasProjects={projectGroups.length > 0}
               // oxlint-disable t3code/no-untranslated-copy -- Personal-section labels remain Russian.

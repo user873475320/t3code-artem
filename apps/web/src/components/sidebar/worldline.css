@@ -1,0 +1,200 @@
+[data-aa-worldline] {
+  --aa-worldline-depth: 3.875rem;
+  padding-bottom: var(--aa-worldline-depth);
+}
+
+@utility aa-worldline-art {
+  background:
+    radial-gradient(ellipse at 8% 110%, #66335f, transparent 54%),
+    radial-gradient(ellipse at 96% 3%, #65419175, transparent 59%),
+    linear-gradient(118deg, #211433, #32204e 50%, #47265b);
+}
+
+@utility aa-worldline-portrait {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(100%, 24rem);
+  height: calc(var(--aa-worldline-depth) + 1.25rem);
+  object-fit: cover;
+  object-position: 67% 36%;
+  mask-image:
+    linear-gradient(to bottom, transparent, black 27%),
+    linear-gradient(to right, transparent, black 28%);
+  mask-composite: intersect;
+}
+
+.aa-worldline-art::before,
+.aa-worldline-art::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+}
+
+.aa-worldline-art::before {
+  top: 0;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, #dab1ff55 0 1px, transparent 1px 7px);
+  mask-image: linear-gradient(90deg, transparent, black 16%, transparent 69%, black);
+}
+
+.aa-worldline-art::after {
+  bottom: 0;
+  height: calc(var(--aa-worldline-depth) + 1rem);
+  background:
+    linear-gradient(90deg, #9869be, #ffbe8a 18%, #aa7fdb 43%, #72529b 82%, #c6a5fd) bottom / 100%
+      2px no-repeat,
+    radial-gradient(ellipse at 100% 30%, #a269e335, transparent 60%);
+}
+
+@utility aa-worldline-instrument {
+  position: absolute;
+  z-index: 1;
+  bottom: 0.55rem;
+  left: 0.875rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+}
+
+@utility aa-worldline-wordmark {
+  color: #f5e8ff;
+  font:
+    500 small-caps 1.38rem/0.95 Baskerville,
+    Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.045em;
+  text-shadow: 0 1px 5px #13091e;
+}
+
+@utility aa-worldline-meter {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  font:
+    400 0.99rem/1 "SFMono-Regular",
+    Consolas,
+    "Liberation Mono",
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility aa-worldline-tube {
+  display: grid;
+  place-items: center;
+  width: 0.85rem;
+  height: 1.33rem;
+  overflow: hidden;
+  border: 1px solid #ca908e70;
+  border-bottom: 2px solid #a16c78;
+  border-radius: 45% 45% 3px 3px / 25% 25% 3px 3px;
+  background:
+    linear-gradient(95deg, #d5a8ec33, transparent 28% 76%, #dda4cf29),
+    radial-gradient(ellipse at 50% 70%, #642d40, #261628 78%);
+  box-shadow:
+    inset 0 1px #f5d6e54a,
+    0 1px 2px #140c1d;
+}
+
+@utility aa-worldline-wire {
+  grid-area: 1 / 1;
+  color: #ffd7aa;
+  text-shadow:
+    0 0 2px #ff8050,
+    0 0 5px #fb885e;
+}
+
+.aa-worldline-wire + .aa-worldline-wire {
+  opacity: 0;
+  color: #f1d4ff;
+  text-shadow:
+    0 0 2px #e280ff,
+    0 0 6px #c76cfc;
+}
+
+@utility aa-worldline-decimal {
+  align-self: end;
+  width: 3px;
+  height: 3px;
+  margin: 0 0 4px;
+  border-radius: 50%;
+  background: #ffcf9c;
+  box-shadow: 0 0 3px #ff895a;
+}
+
+[data-aa-worldline] + * > [data-aa-chat-tools] {
+  --sidebar-icon-color: color-mix(in srgb, #9e75c6 42%, var(--sidebar-foreground));
+  background: linear-gradient(180deg, #9665be16, transparent);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .aa-worldline-tube:nth-child(n + 4) {
+    --aa-wire-delay: 35ms;
+  }
+
+  .aa-worldline-tube:nth-child(n + 7) {
+    --aa-wire-delay: 70ms;
+  }
+
+  .aa-worldline-wire {
+    transition:
+      transform 220ms ease-out,
+      opacity 180ms ease-out;
+    transition-delay: var(--aa-wire-delay, 0ms);
+  }
+
+  .aa-worldline-wire + .aa-worldline-wire {
+    transform: translateY(55%);
+  }
+
+  [data-aa-worldline]:is(:hover, :focus-within) .aa-worldline-wire:first-child {
+    transform: translateY(-55%);
+    opacity: 0;
+  }
+
+  [data-aa-worldline]:is(:hover, :focus-within) .aa-worldline-wire + .aa-worldline-wire {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .aa-worldline-portrait {
+    transform-origin: 72% 58%;
+    transition: transform 440ms ease-out;
+  }
+
+  [data-aa-worldline]:is(:hover, :focus-within) .aa-worldline-portrait {
+    transform: scale(1.025);
+  }
+}
+
+@media (max-height: 640px) {
+  [data-aa-worldline] {
+    --aa-worldline-depth: 3.1rem;
+  }
+
+  .aa-worldline-instrument {
+    bottom: 0.35rem;
+    gap: 2px;
+  }
+
+  .aa-worldline-wordmark {
+    font-size: 1.08rem;
+  }
+}
+
+@media (forced-colors: active), (max-height: 420px) {
+  [data-aa-worldline] {
+    padding-bottom: 0;
+  }
+
+  .aa-worldline-instrument {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .aa-worldline-art {
+    display: none;
+  }
+}
