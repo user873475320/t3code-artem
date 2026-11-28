@@ -814,7 +814,12 @@ export function resolveEnvironmentMachineKind(
     readonly settings?: Pick<ServerSettings, "environmentIcon">;
   } | null,
 ): EnvironmentMachineKind {
-  return config?.settings?.environmentIcon ?? config?.environment.platform.machine ?? "server";
+  const platform = config?.environment.platform;
+  return (
+    config?.settings?.environmentIcon ??
+    platform?.machine ??
+    (platform?.os === "windows" ? "desktop" : "server")
+  );
 }
 
 const ServerUpsertKeybindingReplaceTarget = Schema.Struct({

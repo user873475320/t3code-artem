@@ -154,6 +154,17 @@ describe("resolveEnvironmentMachineKind", () => {
       resolveEnvironmentMachineKind({ environment: parsed, settings: decodeSettings({}) }),
     ).toBe("server");
   });
+
+  it("uses a PC icon for Windows hosts that omit the hardware type", () => {
+    expect(resolveEnvironmentMachineKind({ environment: descriptor({ os: "windows" }) })).toBe(
+      "desktop",
+    );
+    expect(
+      resolveEnvironmentMachineKind({
+        environment: descriptor({ os: "windows", machine: "laptop" }),
+      }),
+    ).toBe("laptop");
+  });
 });
 
 describe("OtlpEndpointCheckInput", () => {
