@@ -24,6 +24,7 @@ import { useState, type ComponentProps } from "react";
 import { ThreadDetailsCard } from "./ThreadDetailsCard";
 import { OpenInPicker } from "./OpenInPicker";
 import { ThreadDetailsSection } from "./ThreadDetailsSection";
+import { ThreadWorkspaceDetails } from "./ThreadWorkspaceDetails";
 import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
 import { ThreadRepositorySections } from "./ThreadRepositorySections";
@@ -122,6 +123,11 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   const taskFolder = taskFolderQuery.data?.taskFolder ?? null;
   // A task folder's plain project directory can sit inside someone else's repository.
   const folderIsRepo = props.isGitRepo && taskFolder?.projectIsWorktree !== false;
+  const newWorktree =
+    !props.isServerThread &&
+    props.offersWorkspaceModes &&
+    (props.forceNewWorktree === true ||
+      (props.envMode === "worktree" && props.worktreePath === null));
   // A No project thread's folder sits inside the shared scratch root, so it must never get git.
   // Until the config and project load, a No project thread looks like any other folder.
   const offersGit =
@@ -185,7 +191,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
       {(density) => {
         // Section flags follow the rows that will render, so no empty section steals the divider rule.
         const show = {
-          environment: density === "full" && visible.environment,
+          environment: !props.envLocked && visible.environment,
           openIn: density !== "essential" && visible.openIn && props.showOpenInPicker,
           scripts: visible.scripts && props.activeProjectScripts !== undefined,
           branch: offersGit && folderIsRepo && visible.branch,
@@ -203,60 +209,81 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         return (
           <>
             <div className="group/details-items">
-              {show.environment || show.openIn || show.scripts ? (
-                <ThreadDetailsSection
-                  headingId="thread-details-workspace-heading"
-                  title={gt("Workspace")}
-                  separated={false}
-                  showHeading={false}
-                >
-                  <div className="flex flex-col">
-                    {show.environment ? (
-                      <BranchToolbar
-                        layout="panel"
-                        panelSection="workspace"
-                        availableEnvironments={props.availableEnvironments}
-                        {...(props.onEnvironmentChange
-                          ? { onEnvironmentChange: props.onEnvironmentChange }
-                          : {})}
-                        autoEnvironmentLabel={props.autoEnvironmentLabel}
-                        onAutoEnvironment={props.onAutoEnvironment}
-                        {...branchToolbarProps}
-                        // Workspace modes follow the composer's rule, not this folder's own status.
-                        showGitControls={props.offersWorkspaceModes}
-                      />
-                    ) : null}
+              <ThreadDetailsSection
+                headingId="thread-details-workspace-heading"
+                title={gt("Workspace")}
+                separated={false}
+                showHeading={false}
+              >
+                <div className="flex flex-col">
+                  <ThreadWorkspaceDetails
+                    panel
+                    environmentId={props.environmentId}
+                    project={project}
+                    worktreePath={props.worktreePath}
+                    newWorktree={newWorktree}
+                    machineControl={
+                      show.environment ? (
+                        <BranchToolbar
+                          layout="panel"
+                          panelSection="workspace"
+                          availableEnvironments={props.availableEnvironments}
+                          {...(props.onEnvironmentChange
+                            ? { onEnvironmentChange: props.onEnvironmentChange }
+                            : {})}
+                          autoEnvironmentLabel={props.autoEnvironmentLabel}
+                          onAutoEnvironment={props.onAutoEnvironment}
+                          {...branchToolbarProps}
+                          showGitControls={props.offersWorkspaceModes}
+                        />
+                      ) : null
+                    }
+                    renderBranchControl={
+                      show.branch && !newWorktree
+                        ? (branch) => (
+                            <BranchToolbar
+                              layout="panel"
+                              panelSection="branch"
+                              panelBranch={branch}
+                              {...branchToolbarProps}
+                            />
+                          )
+                        : undefined
+                    }
+                  />
 
-                    {show.openIn ? (
-                      <OpenInPicker
-                        keybindings={props.keybindings}
-                        environmentId={props.environmentId}
-                        availableEditors={props.availableEditors}
-                        openInCwd={props.gitCwd}
-                        enableShortcut={props.openInShortcutEnabled}
-                        displayMode="panel"
-                      />
-                    ) : null}
+                  {show.openIn ? (
+                    <OpenInPicker
+                      keybindings={props.keybindings}
+                      environmentId={props.environmentId}
+                      availableEditors={props.availableEditors}
+                      openInCwd={props.gitCwd}
+                      enableShortcut={props.openInShortcutEnabled}
+                      displayMode="panel"
+                    />
+                  ) : null}
 
-                    {show.scripts && props.activeProjectScripts ? (
-                      <ProjectScriptsControl
-                        environmentId={props.environmentId}
-                        displayMode="panel"
-                        scripts={props.activeProjectScripts}
-                        fileScripts={t3File.scripts}
-                        onActionsMenuOpen={t3File.refresh}
-                        preferredScriptId={props.preferredScriptId}
-                        onRunScript={props.onRunProjectScript}
-                        onAddScript={props.onAddProjectScript}
-                        onUpdateScript={props.onUpdateProjectScript}
-                        onDeleteScript={props.onDeleteProjectScript}
-                      />
-                    ) : null}
-                  </div>
-                </ThreadDetailsSection>
-              ) : null}
+                  {show.scripts && props.activeProjectScripts ? (
+                    <ProjectScriptsControl
+                      environmentId={props.environmentId}
+                      displayMode="panel"
+                      scripts={props.activeProjectScripts}
+                      fileScripts={t3File.scripts}
+                      onActionsMenuOpen={t3File.refresh}
+                      preferredScriptId={props.preferredScriptId}
+                      onRunScript={props.onRunProjectScript}
+                      onAddScript={props.onAddProjectScript}
+                      onUpdateScript={props.onUpdateProjectScript}
+                      onDeleteScript={props.onDeleteProjectScript}
+                    />
+                  ) : null}
+                </div>
+              </ThreadDetailsSection>
 
-              {show.branch || show.pullRequests || show.git || show.repositories ? (
+              {(newWorktree && show.branch) ||
+              show.pullRequests ||
+              show.git ||
+              show.repositories ? (
                 <ThreadDetailsSection
                   headingId="thread-details-version-control-heading"
                   title={gt("Version Control")}
@@ -264,7 +291,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                   separated={density === "full"}
                 >
                   <div className="flex flex-col">
-                    {show.branch ? (
+                    {newWorktree && show.branch ? (
                       <BranchToolbar layout="panel" panelSection="branch" {...branchToolbarProps} />
                     ) : null}
                     {show.pullRequests ? (

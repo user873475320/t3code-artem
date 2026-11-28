@@ -19,7 +19,9 @@ import { terminalContextDisplayLabels } from "~/lib/terminalContext";
 import { cn } from "~/lib/utils";
 import { useTerminalLabelsByThreadKey } from "~/state/terminalSessions";
 import { resolveSidebarRowAccessibility } from "../Sidebar.logic";
-import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
+import { ProjectFavicon } from "../ProjectFavicon";
+import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
+import { ThreadWorkspaceDetails } from "../chat/ThreadWorkspaceDetails";
 import {
   composerDraftHasUserContent,
   DraftId,
@@ -68,9 +70,10 @@ export function draftTerminalLabel(
 
 const SidebarDraftRow = memo(function SidebarDraftRow(props: {
   draftId: DraftId;
+  session: DraftSessionState;
   composer: ComposerThreadDraftState | null;
   terminalLabel: string | null;
-  project: ProjectFaviconProject | null;
+  project: EnvironmentProject | null;
   projectDisplayName: string | null;
   isActive: boolean;
   jumpLabel: string | null;
@@ -149,20 +152,36 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
   };
   return (
     <li className="list-none py-0.5">
-      <div
-        role="button"
-        tabIndex={0}
-        data-sidebar-row={`draft:${draftId}`}
-        aria-label={accessibility.label}
-        aria-current={accessibility.current}
-        data-testid="sidebar-draft-row"
-        className={cn(
-          "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-md text-left text-sidebar-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-          props.isActive ? "bg-sidebar-row-active" : draftSurfaceClassName,
-        )}
-        onClick={handleActivate}
-        onContextMenu={handleContextMenu}
-        onKeyDown={handleKeyDown}
+      <ThreadHoverCardTrigger
+        card={
+          <ThreadHoverCard title={preview}>
+            <ThreadWorkspaceDetails
+              environmentId={props.session.environmentId}
+              project={props.project}
+              worktreePath={props.session.worktreePath}
+              newWorktree={
+                props.session.envMode === "worktree" && props.session.worktreePath === null
+              }
+            />
+          </ThreadHoverCard>
+        }
+        render={
+          <div
+            role="button"
+            tabIndex={0}
+            data-sidebar-row={`draft:${draftId}`}
+            aria-label={accessibility.label}
+            aria-current={accessibility.current}
+            data-testid="sidebar-draft-row"
+            className={cn(
+              "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-md text-left text-sidebar-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              props.isActive ? "bg-sidebar-row-active" : draftSurfaceClassName,
+            )}
+            onClick={handleActivate}
+            onContextMenu={handleContextMenu}
+            onKeyDown={handleKeyDown}
+          />
+        }
       >
         <div className="relative z-10 h-[4.875rem] px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)">
           <div className="flex h-5 min-w-0 items-center gap-1.5">
@@ -201,7 +220,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
           </div>
           <div className="mt-0.5 truncate text-sm font-medium text-foreground/90">{preview}</div>
         </div>
-      </div>
+      </ThreadHoverCardTrigger>
     </li>
   );
 });
@@ -302,6 +321,7 @@ export const SidebarDraftBlock = memo(function SidebarDraftBlock(props: {
           <SidebarDraftRow
             key={draftId}
             draftId={draftId}
+            session={session}
             composer={composer}
             terminalLabel={draftTerminalLabel(session, props.terminalLabels)}
             project={props.projectByKey.get(projectKey) ?? null}

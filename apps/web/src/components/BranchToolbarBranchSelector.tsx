@@ -74,6 +74,7 @@ import {
 
 import { ComboboxItem, ComboboxTrigger } from "./ui/combobox";
 import { ComposerControl } from "./chat/ComposerControl";
+import type { WorkspaceBranch } from "./chat/ThreadWorkspaceDetails";
 import { MiddleTruncate } from "./ui/middle-truncate";
 import { BranchPicker, BranchPickerRefItem } from "./BranchPicker";
 import { stackedThreadToast, toastManager } from "./ui/toast";
@@ -87,6 +88,7 @@ interface BranchToolbarBranchSelectorProps {
   ref?: Ref<BranchToolbarBranchSelectorHandle>;
   className?: string;
   displayMode?: "toolbar" | "panel";
+  panelBranch?: WorkspaceBranch;
   environmentId: EnvironmentId;
   threadId: ThreadId;
   draftId?: DraftId;
@@ -113,6 +115,7 @@ export function BranchToolbarBranchSelector({
   ref,
   className,
   displayMode = "toolbar",
+  panelBranch,
   environmentId,
   threadId,
   draftId,
@@ -342,12 +345,15 @@ export function BranchToolbarBranchSelector({
     branchStatusQuery.data?.sourceControlProvider,
   );
   const SourceControlIcon = sourceControlPresentation.Icon;
-  const canonicalActiveBranch = resolveBranchToolbarValue({
-    envMode: effectiveEnvMode,
-    activeWorktreePath,
-    activeThreadBranch,
-    currentGitBranch,
-  });
+  const canonicalActiveBranch =
+    panelBranch === undefined
+      ? resolveBranchToolbarValue({
+          envMode: effectiveEnvMode,
+          activeWorktreePath,
+          activeThreadBranch,
+          currentGitBranch,
+        })
+      : panelBranch.refName;
   const [branchHold, setBranchHold] = useState<BranchHold | null>(null);
   const branchHoldCurrent =
     branchHold !== null &&
@@ -892,12 +898,14 @@ export function BranchToolbarBranchSelector({
               event.stopPropagation();
             }
           }}
-          onContextMenu={(event) => handleBranchContextMenu(event, resolvedActiveBranch)}
+          onContextMenu={(event) =>
+            handleBranchContextMenu(event, panelBranch ? panelBranch.refName : resolvedActiveBranch)
+          }
         >
           <ComboboxTrigger
             render={
               displayMode === "panel" ? (
-                <ThreadDetailsControl part="select" />
+                <ThreadDetailsControl part="select" multiline={panelBranch !== undefined} />
               ) : (
                 <ComposerControl size="xs" />
               )
@@ -905,7 +913,7 @@ export function BranchToolbarBranchSelector({
             className="min-w-0 max-w-full active:scale-100"
             disabled={isInitialBranchesLoadPending || isBranchActionPending}
             // NVDA browse mode re-reads a combobox when its attributes change, not when its text does.
-            aria-label={gt("Branch: {branch}", { branch: triggerLabel })}
+            aria-label={gt("Branch: {branch}", { branch: panelBranch?.label ?? triggerLabel })}
           >
             <GitBranchIcon
               className={cn(
@@ -913,14 +921,20 @@ export function BranchToolbarBranchSelector({
                 displayMode === "panel" && THREAD_DETAILS_PANEL_ICON_CLASS,
               )}
             />
-            <ComposerContextLabel displayMode={displayMode}>
-              <MiddleTruncate
-                value={triggerLabel}
-                variant="cap-aligned"
-                className="w-full"
-                aria-hidden
-              />
-            </ComposerContextLabel>
+            {panelBranch ? (
+              <span className="min-w-0 flex-1 text-left whitespace-normal wrap-anywhere">
+                {panelBranch.label}
+              </span>
+            ) : (
+              <ComposerContextLabel displayMode={displayMode}>
+                <MiddleTruncate
+                  value={triggerLabel}
+                  variant="cap-aligned"
+                  className="w-full"
+                  aria-hidden
+                />
+              </ComposerContextLabel>
+            )}
           </ComboboxTrigger>
         </span>
         {displayMode === "panel" ? (
